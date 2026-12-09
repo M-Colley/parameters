@@ -42,6 +42,19 @@ test_that("model_parameters.htest", {
   expect_equal(params$Difference, 2.0573, tolerance = 0.05)
 })
 
+test_that("one-sample t-test, confidence interval belongs to Difference", {
+  x <- mtcars$mpg
+  test <- t.test(x, mu = 25)
+  out <- model_parameters(test)
+  expect_equal(out$Difference, unname(test$estimate) - 25, tolerance = 1e-6)
+  expect_equal(c(out$CI_low, out$CI_high), as.vector(test$conf.int) - 25, tolerance = 1e-6)
+
+  # mu = 0 is unchanged
+  test <- t.test(x)
+  out <- model_parameters(test)
+  expect_equal(c(out$CI_low, out$CI_high), as.vector(test$conf.int), tolerance = 1e-6)
+})
+
 test_that("Wilcoxon rank-sum tests report recoverable group medians", {
   x <- c(1, 3, 5, NA)
   y <- c(10, 20, 30, 40)
@@ -395,7 +408,7 @@ test_that("model_parameters-BSDA", {
       "",
       "Parameter    | Mean | mu | Difference |       95% CI |     z |      p",
       "---------------------------------------------------------------------",
-      "Summarized x | 7.02 |  2 |       5.02 | [6.72, 7.31] | 33.29 | < .001",
+      "Summarized x | 7.02 |  2 |       5.02 | [4.72, 5.31] | 33.29 | < .001",
       "",
       "Alternative hypothesis: true mean is not equal to 2"
     )

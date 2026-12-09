@@ -8,6 +8,10 @@
 
 ## Bug fixes
 
+* `model_parameters()` for one-sample t-tests and z-tests with `mu != 0` reported
+  `Difference` (mean minus `mu`) together with the confidence interval of the
+  mean. The interval is now shifted by `mu` and belongs to `Difference`.
+
 * `model_parameters()` for *rstanarm* mixed models (e.g. `stan_lmer()`) showed
   variances and covariances labeled `Sigma (Intercept)`, not SDs. It now shows
   SDs and correlations labeled as for *lme4*, e.g. `SD (Intercept: Subject)`.

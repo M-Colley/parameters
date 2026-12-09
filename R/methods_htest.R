@@ -632,8 +632,10 @@ model_parameters.svytable <- function(model, verbose = TRUE, ...) {
         Mean = model$estimate,
         mu = model$null.value,
         Difference = model$estimate - model$null.value,
-        CI_low = model$conf.int[1],
-        CI_high = model$conf.int[2],
+        # the confidence interval of the mean is shifted by `mu`, so it
+        # belongs to `Difference`
+        CI_low = model$conf.int[1] - model$null.value,
+        CI_high = model$conf.int[2] - model$null.value,
         t = model$statistic,
         df_error = model$parameter,
         p = model$p.value,
@@ -673,8 +675,8 @@ model_parameters.svytable <- function(model, verbose = TRUE, ...) {
       Mean = model$estimate,
       mu = model$null.value,
       Difference = model$estimate - model$null.value,
-      CI_low = model$conf.int[1],
-      CI_high = model$conf.int[2],
+      CI_low = model$conf.int[1] - model$null.value,
+      CI_high = model$conf.int[2] - model$null.value,
       z = model$statistic,
       p = model$p.value,
       Method = model$method,
