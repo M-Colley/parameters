@@ -20,6 +20,11 @@
 
 ## Bug fixes
 
+* `model_parameters()` for *ARTool* ANOVA tables (`anova.art`) now uses the
+  term names for models with `Error()` strata (previously `1`, `2`, `3`) and
+  reports the ANOVA type of the table (Type III for `lm` and `lmer` based
+  models, previously always Type I).
+
 * `model_parameters()`, `ci()`, `standard_error()` and `p_value()` for *lme4*
   linear mixed models showed the hint to set `ci_method = "satterthwaite"`
   even when `ci_method` (or `method`) was set, or when `verbose = FALSE`.

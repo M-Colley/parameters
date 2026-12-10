@@ -365,6 +365,13 @@ model_parameters.seqanova.svyglm <- model_parameters.aov
 
     if (inherits(model, "anova.rms")) {
       type <- 2
+    } else if (inherits(model, "anova.art") && !is.null(attr(model, "table.description"))) {
+      # ARTool, e.g. "Anova Table (Type III tests)" or
+      # "Repeated Measures Analysis of Variance Table (Type I)"
+      art_desc <- attr(model, "table.description")
+      if (grepl("Type (I{1,3}|[1-3])\\b", art_desc)) {
+        type <- type_to_numeric(gsub(".*Type (I{1,3}|[1-3])\\b.*", "\\1", art_desc))
+      }
     } else if (!is.null(attr(model, "type", exact = TRUE))) {
       type <- type_to_numeric(attr(model, "type", exact = TRUE))
     } else if (!is.null(attr(model, "heading"))) {

@@ -316,3 +316,44 @@ withr::with_package(
     expect_snapshot(print(model_parameters(out)), variant = snapshot_variant())
   })
 )
+
+test_that("model_parameters.anova.art, Error() strata and table type", {
+  # mimics the structure of ARTool::anova() output, without depending on ARTool
+  art_table <- function(desc, error = TRUE) {
+    out <- data.frame(
+      Term = c("Moisture", "Fertilizer", "Moisture:Fertilizer"),
+      Error = c("Tray", "Within", "Within"),
+      Df = c(3, 3, 9),
+      Df.res = c(8, 24, 24),
+      `Sum Sq` = c(7271, 7970, 4132),
+      `Sum Sq.res` = c(813.6, 520.9, 2153),
+      `F value` = c(23.83, 122.4, 5.118),
+      `Pr(>F)` = c(0.000242, 1.112e-14, 0.0006466),
+      check.names = FALSE,
+      stringsAsFactors = FALSE
+    )
+    if (!error) {
+      out$Error <- NULL
+      rownames(out) <- out$Term
+    }
+    class(out) <- c("anova.art", "anova", "data.frame")
+    attr(out, "table.description") <- desc
+    out
+  }
+  terms <- c("Moisture", "Fertilizer", "Moisture:Fertilizer")
+
+  # repeated measures (aov with Error()): numeric row names, sequential SS
+  mp <- model_parameters(art_table("Repeated Measures Analysis of Variance Table (Type I)"))
+  expect_identical(mp$Parameter, terms)
+  expect_identical(attr(mp, "anova_type"), 1)
+
+  # lm and lmer models: Type III tests
+  mp <- model_parameters(art_table("Anova Table (Type III tests)", error = FALSE))
+  expect_identical(mp$Parameter, terms)
+  expect_identical(attr(mp, "anova_type"), 3)
+  mp <- model_parameters(art_table(
+    "Analysis of Deviance Table (Type III Wald F tests with Kenward-Roger df)",
+    error = FALSE
+  ))
+  expect_identical(attr(mp, "anova_type"), 3)
+})

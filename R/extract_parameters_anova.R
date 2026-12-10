@@ -175,6 +175,12 @@
 .extract_anova_anova <- function(model) {
   parameters <- as.data.frame(model)
   parameters$Parameter <- insight::trim_ws(row.names(parameters))
+  # ARTool's anova.art stores term names in a "Term" column, and has numeric
+  # row names, when the model has Error() strata
+  if (inherits(model, "anova.art") && "Term" %in% colnames(parameters)) {
+    parameters$Parameter <- insight::trim_ws(as.character(parameters$Term))
+    parameters$Term <- NULL
+  }
   # Deal with anovas of models
   if (length(attributes(model)$heading) == 2) {
     info <- attributes(model)$heading[[2]]
