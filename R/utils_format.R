@@ -1080,9 +1080,11 @@
       colnames(tables[[type]])[which(colnames(tables[[type]]) == paste0("Std_", coef_column))] <- paste0("Std_", zi_coef_name)
     }
 
-    # rename columns for correlation, location or scale part
+    # rename columns for correlation or scale part. The location part of
+    # ordinal models (clm, clm2) keeps the coefficient name, because its
+    # coefficients are on the same scale as the thresholds (e.g., log-odds)
     # fmt: skip
-    if (type %in% c("correlation", "scale", "location") && !is.null(coef_column)) {
+    if (type %in% c("correlation", "scale") && !is.null(coef_column)) {
       colnames(tables[[type]])[which(colnames(tables[[type]]) == coef_column)] <- "Estimate"
     }
 

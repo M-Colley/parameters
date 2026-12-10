@@ -20,6 +20,11 @@
 
 ## Bug fixes
 
+* `print()` for `model_parameters()` of *ordinal* `clm()` and `clm2()` models
+  labelled the coefficient column of the location parameters as "Estimate",
+  even when the coefficients were exponentiated odds ratios. The location table
+  now uses the same column name as the intercept table (e.g., "Odds Ratio").
+
 * `model_parameters()`, `ci()`, `standard_error()` and `p_value()` for *lme4*
   linear mixed models showed the hint to set `ci_method = "satterthwaite"`
   even when `ci_method` (or `method`) was set, or when `verbose = FALSE`.

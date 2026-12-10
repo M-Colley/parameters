@@ -192,3 +192,17 @@ test_that("model_parameters.clmm, bootstrap returns fixed effects", {
   )
   expect_identical(out$Parameter, c("1|2", "2|3", "3|4", "4|5", "tempwarm", "contactyes"))
 })
+
+
+test_that("model_parameters.clm, location table keeps odds ratio label", {
+  skip_if_not_installed("ordinal")
+  data(wine, package = "ordinal")
+  m <- ordinal::clm(rating ~ temp + contact, data = wine)
+  out <- utils::capture.output(print(model_parameters(m, exponentiate = TRUE)))
+  header <- out[grep("^Parameter", out)]
+  expect_length(header, 2)
+  expect_true(all(grepl("Odds Ratio", header, fixed = TRUE)))
+  out <- utils::capture.output(print(model_parameters(m)))
+  header <- out[grep("^Parameter", out)]
+  expect_true(all(grepl("Log-Odds", header, fixed = TRUE)))
+})
